@@ -1,0 +1,95 @@
+services:
+  web:
+    build: .
+    command: gunicorn --bind 0.0.0.0:5000 "app:create_app()"
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-key}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://analytics:analytics@postgres:5432/analytics}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://redis:6379/0}
+      UPLOAD_FOLDER: ${UPLOAD_FOLDER:-/app/uploads}
+      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING:-}
+      AZURE_STORAGE_CONTAINER: ${AZURE_STORAGE_CONTAINER:-analytics}
+      POWER_BI_WORKSPACE_ID: ${POWER_BI_WORKSPACE_ID:-}
+      POWER_BI_DATASET_ID: ${POWER_BI_DATASET_ID:-}
+      POWER_BI_TENANT_ID: ${POWER_BI_TENANT_ID:-}
+      POWER_BI_CLIENT_ID: ${POWER_BI_CLIENT_ID:-}
+      POWER_BI_CLIENT_SECRET: ${POWER_BI_CLIENT_SECRET:-}
+      SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./uploads:/app/uploads
+
+  worker:
+    build: .
+    command: celery -A app.celery_app.celery worker --loglevel=info
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-key}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://analytics:analytics@postgres:5432/analytics}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://redis:6379/0}
+      UPLOAD_FOLDER: ${UPLOAD_FOLDER:-/app/uploads}
+      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING:-}
+      AZURE_STORAGE_CONTAINER: ${AZURE_STORAGE_CONTAINER:-analytics}
+      POWER_BI_WORKSPACE_ID: ${POWER_BI_WORKSPACE_ID:-}
+      POWER_BI_DATASET_ID: ${POWER_BI_DATASET_ID:-}
+      POWER_BI_TENANT_ID: ${POWER_BI_TENANT_ID:-}
+      POWER_BI_CLIENT_ID: ${POWER_BI_CLIENT_ID:-}
+      POWER_BI_CLIENT_SECRET: ${POWER_BI_CLIENT_SECRET:-}
+      SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
+    depends_on:
+      - web
+      - redis
+      - postgres
+    volumes:
+      - ./uploads:/app/uploads
+
+  scheduler:
+    build: .
+    command: python -m app.scheduler
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-key}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://analytics:analytics@postgres:5432/analytics}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://redis:6379/0}
+      UPLOAD_FOLDER: ${UPLOAD_FOLDER:-/app/uploads}
+      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING:-}
+      AZURE_STORAGE_CONTAINER: ${AZURE_STORAGE_CONTAINER:-analytics}
+      POWER_BI_WORKSPACE_ID: ${POWER_BI_WORKSPACE_ID:-}
+      POWER_BI_DATASET_ID: ${POWER_BI_DATASET_ID:-}
+      POWER_BI_TENANT_ID: ${POWER_BI_TENANT_ID:-}
+      POWER_BI_CLIENT_ID: ${POWER_BI_CLIENT_ID:-}
+      POWER_BI_CLIENT_SECRET: ${POWER_BI_CLIENT_SECRET:-}
+      SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
+    depends_on:
+      - web
+      - redis
+      - postgres
+    volumes:
+      - ./uploads:/app/uploads
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: analytics
+      POSTGRES_USER: analytics
+      POSTGRES_PASSWORD: analytics
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:

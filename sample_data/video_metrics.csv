@@ -1,0 +1,5 @@
+date,project,duty,task,subtask,videos_processed,processing_minutes,revenue
+2026-05-01,CISWP Analytics,Data Intake,Upload,CSV validation,42,115,840
+2026-05-02,CISWP Analytics,Data Processing,Transform,Normalize metadata,55,147,1100
+2026-05-03,CISWP Analytics,Quality Review,Validate,Review anomalies,38,98,760
+2026-05-04,CISWP Analytics,Reporting,Publish,Power BI refresh,61,166,1220
