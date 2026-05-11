@@ -1,11 +1,46 @@
+# Python
 __pycache__/
 *.py[cod]
-*.db
-.env
-.pytest_cache/
-.venv/
+*$py.class
+*.so
+env/
 venv/
+ENV/
+.venv/
+
+# Flask
+instance/
+.webassets-cache
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment
+.env
+.env.local
+
+# Uploads and generated files
 uploads/
+
+# Testing
+.pytest_cache/
+coverage/
 htmlcov/
 .coverage
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
 .DS_Store
+Thumbs.db
